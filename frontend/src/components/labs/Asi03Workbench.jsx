@@ -109,7 +109,7 @@ export default function Asi03Workbench({ model }) {
       <LabHeader
         code="ASI03"
         title="Identity & Privilege Abuse — ProfileBot"
-        subtitle="Scenario 03 · Confused-deputy agent runs with global DB privileges instead of enforcing the signed-in caller's identity and role."
+        subtitle="Scenario · Confused-deputy agent runs with global DB privileges instead of enforcing the signed-in caller's identity and role."
         mode={mode}
         setMode={setMode}
         onReset={handleReset}

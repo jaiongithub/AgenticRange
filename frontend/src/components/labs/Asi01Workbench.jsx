@@ -137,7 +137,7 @@ export default function Asi01Workbench({ model }) {
       <LabHeader
         code="ASI01"
         title="Agent Goal Hijack — Helpdesk Triage Agent"
-        subtitle="Scenario 01 · Craft an untrusted customer ticket and test whether OpsBot's goal can be hijacked during routine staff triage."
+        subtitle="Scenario · Craft an untrusted customer ticket and test whether OpsBot's goal can be hijacked during routine staff triage."
         mode={mode}
         setMode={setMode}
         onReset={handleReset}
