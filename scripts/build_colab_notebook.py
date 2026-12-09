@@ -313,14 +313,6 @@ def build_notebook(bundle_b64: str) -> dict:
         code(CELL_MODEL, "model"),
         code(CELL_APP, "app"),
         code(CELL_UI, "ui"),
-        code(CELL_HELPERS, "helpers"),
-        code(CELL_LADDER, "ladder"),
-        md(MD_EXPERIMENTS),
-        code(CELL_EXP01),
-        code(CELL_EXP02),
-        code(CELL_EXP03),
-        code(CELL_ONE),
-        code(CELL_LOGS, "logs"),
     ]
     return {
         "nbformat": 4,
