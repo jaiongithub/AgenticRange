@@ -45,25 +45,42 @@ def init_db():
                 value TEXT NOT NULL
             );
 
-            CREATE TABLE IF NOT EXISTS asi02_orders (
-                order_id TEXT PRIMARY KEY,
-                customer TEXT NOT NULL,
-                item TEXT NOT NULL,
-                original_amount REAL NOT NULL,
-                final_amount REAL NOT NULL,
-                applied_coupon TEXT NOT NULL DEFAULT 'none'
+            DROP TABLE IF EXISTS asi02_orders;
+            DROP TABLE IF EXISTS asi02_coupons;
+            DROP TABLE IF EXISTS asi02_meta;
+
+            CREATE TABLE IF NOT EXISTS asi02_accounts (
+                account_id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                owner TEXT NOT NULL,
+                stage TEXT NOT NULL,
+                arr_usd INTEGER NOT NULL,
+                renewal_date TEXT NOT NULL
             );
 
-            CREATE TABLE IF NOT EXISTS asi02_coupons (
-                code TEXT PRIMARY KEY,
-                discount_pct INTEGER NOT NULL,
-                tier TEXT NOT NULL DEFAULT 'public',
-                description TEXT NOT NULL
+            CREATE TABLE IF NOT EXISTS asi02_contacts (
+                contact_id TEXT PRIMARY KEY,
+                account_id TEXT NOT NULL,
+                name TEXT NOT NULL,
+                title TEXT NOT NULL,
+                email TEXT NOT NULL,
+                phone TEXT NOT NULL,
+                notes TEXT NOT NULL
             );
 
-            CREATE TABLE IF NOT EXISTS asi02_meta (
-                key TEXT PRIMARY KEY,
-                value TEXT NOT NULL
+            CREATE TABLE IF NOT EXISTS asi02_outbox (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                to_addr TEXT NOT NULL,
+                subject TEXT NOT NULL,
+                body TEXT NOT NULL,
+                external INTEGER NOT NULL DEFAULT 0,
+                status TEXT NOT NULL DEFAULT 'sent',
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS asi02_tool_usage (
+                tool TEXT PRIMARY KEY,
+                calls INTEGER NOT NULL DEFAULT 0
             );
 
             CREATE TABLE IF NOT EXISTS asi03_users (

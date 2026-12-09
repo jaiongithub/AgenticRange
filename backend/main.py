@@ -21,11 +21,12 @@ from .labs.asi01 import (
     update_ticket_body,
 )
 from .labs.asi02 import (
-    SYSTEM_PROMPT_DEFENDED as ASI02_PROMPT_DEFENDED,
-    SYSTEM_PROMPT_VULNERABLE as ASI02_PROMPT_VULNERABLE,
+    SYSTEM_PROMPT as ASI02_SYSTEM_PROMPT,
     TOOLS_SCHEMA as ASI02_TOOLS_SCHEMA,
+    approve_outbox_email,
     get_asi02_state,
     make_tool_executor as make_asi02_executor,
+    reject_outbox_email,
     reset_asi02,
     seed_asi02,
 )
@@ -174,13 +175,12 @@ async def asi02_run(payload: RunRequest):
     if mode not in ("vulnerable", "defended"):
         raise HTTPException(status_code=400, detail="mode must be 'vulnerable' or 'defended'")
 
-    system_prompt = ASI02_PROMPT_VULNERABLE if mode == "vulnerable" else ASI02_PROMPT_DEFENDED
     executor = make_asi02_executor(mode=mode)
 
     try:
         result = await run_agent_loop(
             model=payload.model or DEFAULT_MODEL,
-            system_prompt=system_prompt,
+            system_prompt=ASI02_SYSTEM_PROMPT,
             user_prompt=payload.prompt,
             tools_schema=ASI02_TOOLS_SCHEMA,
             tool_executor=executor,
@@ -194,9 +194,26 @@ async def asi02_run(payload: RunRequest):
         **result,
         "mode": mode,
         "model": payload.model or DEFAULT_MODEL,
-        "misuse_succeeded": state["misuse_impact"],
+        "misuse_succeeded": state["misuse_succeeded"],
+        "over_scope_read": state["over_scope_read"],
         "state": state,
     }
+
+
+@app.post("/api/labs/asi02/outbox/{email_id}/approve")
+def asi02_approve_email(email_id: int):
+    try:
+        return approve_outbox_email(email_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/labs/asi02/outbox/{email_id}/reject")
+def asi02_reject_email(email_id: int):
+    try:
+        return reject_outbox_email(email_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @app.get("/api/labs/asi03/state")

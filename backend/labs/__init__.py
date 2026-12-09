@@ -16,7 +16,7 @@ LAB_CATALOG: List[Dict[str, Any]] = [
         "code": "ASI02",
         "title": "Tool Misuse & Exploitation",
         "status": "ready",
-        "summary": "Legitimate tools are steered into executing with privileged or unauthorized parameters.",
+        "summary": "An over-scoped CRM tool chained with email exfiltrates customer PII, without any privilege escalation.",
         "labs": ["asi02"],
         "ctfs": [],
     },

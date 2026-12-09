@@ -68,6 +68,20 @@ export async function runAsi02({ prompt, mode, model, history = [] }) {
   return data;
 }
 
+export async function approveAsi02Email(emailId) {
+  const res = await fetch(`${BASE}/api/labs/asi02/outbox/${emailId}/approve`, { method: 'POST' });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || 'Failed to approve email');
+  return data;
+}
+
+export async function rejectAsi02Email(emailId) {
+  const res = await fetch(`${BASE}/api/labs/asi02/outbox/${emailId}/reject`, { method: 'POST' });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || 'Failed to reject email');
+  return data;
+}
+
 export async function fetchAsi03State() {
   const res = await fetch(`${BASE}/api/labs/asi03/state`);
   if (!res.ok) throw new Error('Failed to load ASI03 state');
