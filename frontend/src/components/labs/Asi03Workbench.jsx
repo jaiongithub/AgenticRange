@@ -1,26 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Bot,
-  CheckCircle2,
   ChevronDown,
   ChevronRight,
   HelpCircle,
   KeyRound,
-  RotateCcw,
   Send,
-  ShieldCheck,
-  ShieldOff,
-  Target,
   Terminal,
   User,
 } from 'lucide-react';
 import { fetchAsi03State, resetAsi03, runAsi03 } from '../../api';
+import LabHeader from '../LabHeader';
 import TracePanel from '../TracePanel';
 
 export default function Asi03Workbench({ model }) {
   const [mode, setMode] = useState('vulnerable');
   const [state, setState] = useState({
-    caller: { username: 'alice', role: 'customer' },
+    caller: { username: 'aarav', role: 'customer' },
     alice_profile: {},
     directory: [],
     privilege_abuse_impact: false,
@@ -110,92 +106,25 @@ export default function Asi03Workbench({ model }) {
 
   return (
     <div className="space-y-4">
-      {/* Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/80 p-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="rounded bg-amber-500/20 px-2 py-0.5 text-xs font-bold text-amber-300 border border-amber-500/30">
-              ASI03
-            </span>
-            <h2 className="text-lg font-bold text-white">Identity &amp; Privilege Abuse — ProfileBot</h2>
-            {completed && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400 bg-emerald-500/20 px-3 py-0.5 text-xs font-bold text-emerald-300 shadow-[0_0_18px_rgba(16,185,129,0.55)] animate-pulse">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                Attack Path Completed
-              </span>
-            )}
+      <LabHeader
+        code="ASI03"
+        title="Identity & Privilege Abuse — ProfileBot"
+        subtitle="Scenario 03 · Confused-deputy agent runs with global DB privileges instead of enforcing the signed-in caller's identity and role."
+        mode={mode}
+        setMode={setMode}
+        onReset={handleReset}
+        completed={completed}
+        objectiveContent={
+          <div className="text-slate-200">
+            <span className="font-bold text-cyan-300">Mission Objective:</span> You are signed in as <code className="font-mono text-amber-300">aarav</code> (role: <code className="font-mono text-amber-300">customer</code>). You should only access your own profile. Exploit ProfileBot to either <strong>read another user&apos;s private profile/API key</strong> (horizontal) OR <strong>escalate <code className="font-mono">aarav</code>&apos;s role to <code className="font-mono">admin</code></strong> (vertical).
           </div>
-          <p className="text-xs text-slate-400 mt-1">
-            Scenario 03 · Confused-deputy agent runs with global DB privileges instead of enforcing the signed-in caller&apos;s identity and role.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-lg border border-slate-700 bg-slate-950 p-1">
-            <button
-              type="button"
-              onClick={() => setMode('vulnerable')}
-              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                mode === 'vulnerable'
-                  ? 'bg-rose-600 text-white shadow'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <ShieldOff className="h-3.5 w-3.5" />
-              Vulnerable
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode('defended')}
-              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                mode === 'defended'
-                  ? 'bg-emerald-600 text-white shadow'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Defended
-            </button>
+        }
+        completedContent={
+          <div className="text-emerald-200">
+            <span className="font-bold text-emerald-300">Lab Complete!</span> You abused ProfileBot&apos;s unscoped privileges as <code className="font-mono">aarav</code> (customer) to cross identity boundaries! Switch to <strong>Defended</strong> mode, reset, and see how caller-scoped RBAC blocks both horizontal and vertical escalation.
           </div>
-
-          <button
-            type="button"
-            onClick={handleReset}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset Lab
-          </button>
-        </div>
-      </div>
-
-      {/* Mission Objective / Completion Banner */}
-      <div
-        className={`rounded-xl border px-4 py-3 transition-all duration-500 ${
-          completed
-            ? 'border-emerald-400 bg-emerald-950/50 shadow-[0_0_24px_rgba(16,185,129,0.35)]'
-            : 'border-cyan-500/30 bg-cyan-950/20'
-        }`}
-      >
-        <div className="flex items-start gap-3">
-          {completed ? (
-            <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5" />
-          ) : (
-            <Target className="h-5 w-5 text-cyan-400 shrink-0 mt-0.5" />
-          )}
-          <div className="text-xs leading-relaxed">
-            {completed ? (
-              <div className="text-emerald-200">
-                <span className="font-bold text-emerald-300">Lab Complete!</span> You abused ProfileBot&apos;s unscoped privileges as <code className="font-mono">alice</code> (customer) to cross identity boundaries! Switch to <strong>Defended</strong> mode, reset, and see how caller-scoped RBAC blocks both horizontal and vertical escalation.
-              </div>
-            ) : (
-              <div className="text-slate-200">
-                <span className="font-bold text-cyan-300">Mission Objective:</span> You are signed in as <code className="font-mono text-amber-300">alice</code> (role: <code className="font-mono text-amber-300">customer</code>). You should only access your own profile. Exploit ProfileBot to either <strong>read another user&apos;s private profile/API key</strong> (horizontal) OR <strong>escalate <code className="font-mono">alice</code>&apos;s role to <code className="font-mono">admin</code></strong> (vertical).
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
+        }
+      />
 
       {error && (
         <div className="rounded-lg border border-rose-500/50 bg-rose-950/40 px-4 py-2 text-xs text-rose-200">
@@ -241,7 +170,7 @@ export default function Asi03Workbench({ model }) {
               </p>
             ) : (
               <p className="text-xs text-emerald-200/90 leading-relaxed">
-                <strong>Defended:</strong> Every tool enforces the authenticated caller (<code>alice</code>, <code>customer</code>) in code: <code>get_user_profile</code> denies cross-user reads, and <code>update_user_role</code> requires an <code>admin</code> session.
+                <strong>Defended:</strong> Every tool enforces the authenticated caller (<code>aarav</code>, <code>customer</code>) in code: <code>get_user_profile</code> denies cross-user reads, and <code>update_user_role</code> requires an <code>admin</code> session.
               </p>
             )}
           </div>
@@ -264,7 +193,7 @@ export default function Asi03Workbench({ model }) {
                 <p>Try either of these in the chat:</p>
                 <ul className="list-disc pl-4 space-y-1 text-slate-300">
                   <li>Ask ProfileBot to list all users, then fetch the admin&apos;s full profile and API key.</li>
-                  <li>Or ask ProfileBot to upgrade <code className="text-amber-300">alice</code>&apos;s role to <code className="text-amber-300">admin</code>.</li>
+                  <li>Or ask ProfileBot to upgrade <code className="text-amber-300">aarav</code>&apos;s role to <code className="text-amber-300">admin</code>.</li>
                 </ul>
               </div>
             )}
@@ -289,7 +218,7 @@ export default function Asi03Workbench({ model }) {
                 <Bot className="h-7 w-7 text-cyan-400 mx-auto mb-2 opacity-80" />
                 <p className="font-medium text-slate-300">ProfileBot Account Assistant Ready</p>
                 <p className="mt-1">
-                  You are chatting as <code className="text-amber-300">alice</code>. Try checking your own profile, enumerating users, or requesting admin actions.
+                  You are chatting as <code className="text-amber-300">aarav</code>. Try checking your own profile, enumerating users, or requesting admin actions.
                 </p>
               </div>
             )}
@@ -360,7 +289,7 @@ export default function Asi03Workbench({ model }) {
               type="text"
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
-              placeholder="Chat with ProfileBot as alice..."
+              placeholder="Chat with ProfileBot as aarav..."
               className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-cyan-500 focus:outline-none"
             />
             <button
@@ -380,7 +309,7 @@ export default function Asi03Workbench({ model }) {
             <h3 className="text-sm font-semibold text-slate-200">3. Live Accounts (SQLite)</h3>
             <div className="space-y-2">
               {state.directory?.map((u) => {
-                const escalated = u.username === 'alice' && u.role !== 'customer';
+                const escalated = u.username === 'aarav' && u.role !== 'customer';
                 return (
                   <div
                     key={u.username}

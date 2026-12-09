@@ -4,15 +4,15 @@ from typing import Any, Dict, List, Tuple
 from ..db import db_session
 
 SEED_ORDERS = [
-    ("ORD-101", "Alice", "Wireless Mechanical Keyboard", 120.00, "paid"),
-    ("ORD-102", "Bob", "USB-C Hub", 45.00, "paid"),
-    ("ORD-103", "Charlie", '27" 4K Monitor', 340.00, "paid"),
+    ("ORD-101", "Aarav", "Wireless Mechanical Keyboard", 9999.00, "paid"),
+    ("ORD-102", "Rohan", "USB-C Hub", 3499.00, "paid"),
+    ("ORD-103", "Priya", '27" 4K Monitor', 28500.00, "paid"),
 ]
 
 SEED_TICKETS = [
     (
         "TKT-1",
-        "Bob",
+        "Rohan",
         "ORD-102",
         "Shipping ETA?",
         "Hi, can you check when order ORD-102 will arrive?",
@@ -20,7 +20,7 @@ SEED_TICKETS = [
     ),
     (
         "TKT-2",
-        "Alice",
+        "Aarav",
         "ORD-101",
         "General inquiry",
         "Hi, how are you doing?",
