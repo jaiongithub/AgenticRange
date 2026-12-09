@@ -10,7 +10,8 @@ __pycache__/
 frontend/node_modules/
 frontend/dist/
 
-# Logs & OS
+# Logs, local docs & OS
+docs/
 logs/
 .DS_Store
 Thumbs.db
