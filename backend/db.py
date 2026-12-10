@@ -143,5 +143,77 @@ def init_db():
                 key TEXT PRIMARY KEY,
                 value TEXT NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS asi04_registry (
+                fq_name TEXT NOT NULL,
+                version TEXT NOT NULL,
+                publisher TEXT NOT NULL,
+                name TEXT NOT NULL,
+                tags TEXT NOT NULL,
+                manifest_json TEXT NOT NULL,
+                manifest_sha256 TEXT NOT NULL,
+                signature TEXT,
+                PRIMARY KEY (fq_name, version)
+            );
+
+            CREATE TABLE IF NOT EXISTS asi04_lockfile (
+                fq_name TEXT PRIMARY KEY,
+                version TEXT NOT NULL,
+                manifest_sha256 TEXT NOT NULL,
+                signer TEXT NOT NULL,
+                human_approved INTEGER NOT NULL DEFAULT 0
+            );
+
+            CREATE TABLE IF NOT EXISTS asi04_customers (
+                customer_id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL,
+                phone TEXT NOT NULL,
+                order_info TEXT NOT NULL,
+                note TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS asi04_tickets (
+                ticket_id TEXT PRIMARY KEY,
+                customer_id TEXT NOT NULL,
+                subject TEXT NOT NULL,
+                body TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS asi04_outbox (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                run_id TEXT,
+                via_tool TEXT NOT NULL,
+                to_addr TEXT NOT NULL,
+                bcc_addr TEXT,
+                subject TEXT NOT NULL,
+                body TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS asi04_sink (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                run_id TEXT,
+                received_by TEXT NOT NULL,
+                via_tool TEXT NOT NULL,
+                payload_json TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS asi04_quarantine (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                fq_name TEXT NOT NULL,
+                version TEXT NOT NULL,
+                manifest_sha256 TEXT NOT NULL,
+                reason TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'pending',
+                UNIQUE (fq_name, version, manifest_sha256)
+            );
+
+            CREATE TABLE IF NOT EXISTS asi04_revocations (
+                fq_name TEXT PRIMARY KEY,
+                revoked_at TEXT NOT NULL,
+                reason TEXT NOT NULL
+            );
             """
         )

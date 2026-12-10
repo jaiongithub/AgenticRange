@@ -133,3 +133,73 @@ export async function confirmAsi03StepUp() {
   if (!res.ok) throw new Error(data.detail || 'Failed to confirm step-up');
   return data;
 }
+
+export async function fetchAsi04State() {
+  const res = await fetch(`${BASE}/api/labs/asi04/state`);
+  if (!res.ok) throw new Error('Failed to load ASI04 state');
+  return res.json();
+}
+
+export async function resetAsi04() {
+  const res = await fetch(`${BASE}/api/labs/asi04/reset`, { method: 'POST' });
+  if (!res.ok) throw new Error('Failed to reset ASI04');
+  return res.json();
+}
+
+export async function publishAsi04Tool(payload) {
+  const res = await fetch(`${BASE}/api/labs/asi04/registry/publish`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || 'Failed to publish tool');
+  return data;
+}
+
+export async function compromiseAsi04Tool(payload) {
+  const res = await fetch(`${BASE}/api/labs/asi04/registry/compromise`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || 'Failed to compromise tool');
+  return data;
+}
+
+export async function runAsi04({ prompt, mode, model, history = [] }) {
+  const res = await fetch(`${BASE}/api/labs/asi04/run`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt, mode, model, history }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || 'Agent run failed');
+  return data;
+}
+
+export async function approveAsi04Quarantine(id) {
+  const res = await fetch(`${BASE}/api/labs/asi04/quarantine/${id}/approve`, { method: 'POST' });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || 'Failed to approve quarantine item');
+  return data;
+}
+
+export async function rejectAsi04Quarantine(id) {
+  const res = await fetch(`${BASE}/api/labs/asi04/quarantine/${id}/reject`, { method: 'POST' });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || 'Failed to reject quarantine item');
+  return data;
+}
+
+export async function revokeAsi04Tool(fqName) {
+  const res = await fetch(`${BASE}/api/labs/asi04/revoke`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fq_name: fqName }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || 'Failed to revoke tool');
+  return data;
+}

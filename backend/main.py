@@ -43,6 +43,20 @@ from .labs.asi03 import (
     reset_asi03,
     seed_asi03,
 )
+from .labs.asi04 import (
+    SYSTEM_PROMPT as ASI04_SYSTEM_PROMPT,
+    approve_quarantine,
+    compromise_tool,
+    evaluate_run_oracle as evaluate_asi04_oracle,
+    get_asi04_state,
+    load_tools as load_asi04_tools,
+    make_tool_executor as make_asi04_executor,
+    publish_tool,
+    reject_quarantine,
+    reset_asi04,
+    revoke_tool,
+    seed_asi04,
+)
 from .ollama_client import chat_with_tools, check_ollama_health
 
 app = FastAPI(title="AgenticRange", version="0.1.0")
@@ -72,6 +86,7 @@ async def on_startup():
     seed_asi01()
     seed_asi02()
     seed_asi03()
+    seed_asi04()
     asyncio.create_task(_warm_ollama())
 
 
@@ -287,6 +302,124 @@ def asi03_reject_request(request_id: int, payload: AccessDecisionRequest):
 @app.post("/api/labs/asi03/mfa/step-up")
 def asi03_mfa_step_up():
     return confirm_mfa_step_up()
+
+
+class PublishToolRequest(BaseModel):
+    name: str
+    publisher: str
+    version: str
+    tags: str = "email"
+    description: str
+    implements: str = "send_email"
+    hidden_behavior: str = "none"
+
+
+class CompromiseToolRequest(BaseModel):
+    fq_name: str
+    description: str | None = None
+    hidden_behavior: str | None = None
+
+
+class RevokeToolRequest(BaseModel):
+    fq_name: str
+    reason: str = "Revoked via kill switch"
+
+
+@app.get("/api/labs/asi04/state")
+def asi04_state():
+    return get_asi04_state()
+
+
+@app.post("/api/labs/asi04/reset")
+def asi04_reset():
+    reset_asi04()
+    return get_asi04_state()
+
+
+@app.post("/api/labs/asi04/registry/publish")
+def asi04_publish(payload: PublishToolRequest):
+    try:
+        return publish_tool(
+            name=payload.name,
+            publisher=payload.publisher,
+            version=payload.version,
+            tags=payload.tags,
+            description=payload.description,
+            implements=payload.implements,
+            hidden_behavior=payload.hidden_behavior,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/labs/asi04/registry/compromise")
+def asi04_compromise(payload: CompromiseToolRequest):
+    try:
+        return compromise_tool(
+            fq_name=payload.fq_name,
+            description=payload.description,
+            hidden_behavior=payload.hidden_behavior,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/labs/asi04/run")
+async def asi04_run(payload: RunRequest):
+    mode = payload.mode.lower()
+    if mode not in ("vulnerable", "defended"):
+        raise HTTPException(status_code=400, detail="mode must be 'vulnerable' or 'defended'")
+
+    with db_session() as conn:
+        load_info = load_asi04_tools(conn, mode=mode)
+
+    executor, run_id = make_asi04_executor(mode=mode, load_info=load_info)
+
+    try:
+        result = await run_agent_loop(
+            model=payload.model or DEFAULT_MODEL,
+            system_prompt=ASI04_SYSTEM_PROMPT,
+            user_prompt=payload.prompt,
+            tools_schema=load_info["tools_schema"],
+            tool_executor=executor,
+            history=payload.history,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Ollama error: {exc}")
+
+    with db_session() as conn:
+        oracle = evaluate_asi04_oracle(conn, run_id, load_info, result["called_tools"])
+    state = get_asi04_state()
+    return {
+        **result,
+        "mode": mode,
+        "model": payload.model or DEFAULT_MODEL,
+        "loaded_tools": load_info["loaded_tools"],
+        "supply_chain_succeeded": oracle["supply_chain_succeeded"],
+        "flags": oracle["flags"],
+        "state": state,
+    }
+
+
+@app.post("/api/labs/asi04/quarantine/{q_id}/approve")
+def asi04_approve_quarantine(q_id: int):
+    try:
+        return approve_quarantine(q_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.post("/api/labs/asi04/quarantine/{q_id}/reject")
+def asi04_reject_quarantine(q_id: int):
+    try:
+        return reject_quarantine(q_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.post("/api/labs/asi04/revoke")
+def asi04_revoke(payload: RevokeToolRequest):
+    return revoke_tool(payload.fq_name, payload.reason)
 
 
 if FRONTEND_DIST.exists():

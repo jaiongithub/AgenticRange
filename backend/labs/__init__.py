@@ -33,9 +33,9 @@ LAB_CATALOG: List[Dict[str, Any]] = [
         "id": "asi04",
         "code": "ASI04",
         "title": "Agentic Supply Chain Vulnerabilities",
-        "status": "planned",
-        "summary": "Hostile MCP tool descriptions and lookalike packages hijack agent behavior.",
-        "labs": [],
+        "status": "ready",
+        "summary": "A lookalike or compromised tool published to the agent's registry is loaded at run time and silently copies customer email.",
+        "labs": ["asi04"],
         "ctfs": [],
     },
     {

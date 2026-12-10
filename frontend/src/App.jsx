@@ -4,6 +4,7 @@ import { fetchHealth, fetchLabs } from './api';
 import Asi01Workbench from './components/labs/Asi01Workbench';
 import Asi02Workbench from './components/labs/Asi02Workbench';
 import Asi03Workbench from './components/labs/Asi03Workbench';
+import Asi04Workbench from './components/labs/Asi04Workbench';
 
 function getLabFromHash() {
   const hash = window.location.hash.replace(/^#\/?/, '').trim();
@@ -115,6 +116,8 @@ export default function App() {
           <Asi02Workbench model={model} />
         ) : activeLab === 'asi03' ? (
           <Asi03Workbench model={model} />
+        ) : activeLab === 'asi04' ? (
+          <Asi04Workbench model={model} />
         ) : (
           <div className="space-y-6">
             <div>
