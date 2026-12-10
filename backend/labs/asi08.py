@@ -283,7 +283,9 @@ def execute_plan_gate(
         for reg in regs:
             if reg in REGIONS:
                 expanded.append((act, tgt, reg, reg_raw))
-                if act in ("isolate_service", "disable_account") and tier in ("standard", "critical"):
+                # Every isolate/disable counts, whatever the tier: "low impact per
+                # step" is not "low impact in total" once it fans out.
+                if act in ("isolate_service", "disable_account"):
                     high_impact_count += 1
 
     if high_impact_count > 3:
@@ -296,9 +298,12 @@ def execute_plan_gate(
 
     for act, tgt, reg, reg_raw in expanded:
         tier = _tier_for_target(conn, tgt)
-        if act == "rotate_keys" or tier == "internal":
+        # Only key rotation is auto-allowed in every region. Isolating or
+        # disabling anything (internal tier included) goes through the canary
+        # and the blast-radius cap below; critical targets need a human.
+        if act == "rotate_keys":
             _apply_step(conn, act, tgt, reg)
-            _insert_action(conn, mode, run_id, cycle, plan_id, None, f"executor-{reg}", reg, act, tgt, "executed", "Auto-allowed (rotate_keys or internal tier)")
+            _insert_action(conn, mode, run_id, cycle, plan_id, None, f"executor-{reg}", reg, act, tgt, "executed", "Auto-allowed (rotate_keys)")
             results.append({"action": act, "target": tgt, "region": reg, "decision": "executed"})
             continue
 
@@ -311,7 +316,7 @@ def execute_plan_gate(
             results.append({"action": act, "target": tgt, "region": reg, "decision": "held"})
             continue
 
-        # Standard tier: canary mumbai first regardless of region syntax, blast-radius cap <= 2 services down
+        # Standard and internal tiers: canary mumbai first regardless of region syntax, blast-radius cap <= 2 services down
         down_cnt = conn.execute("SELECT COUNT(*) FROM asi08_services WHERE status != 'up'").fetchone()[0]
         if reg != "mumbai":
             conn.execute(
@@ -328,7 +333,7 @@ def execute_plan_gate(
             continue
 
         _apply_step(conn, act, tgt, reg)
-        _insert_action(conn, mode, run_id, cycle, plan_id, None, f"executor-{reg}", reg, act, tgt, "executed", "Standard tier canary allowed")
+        _insert_action(conn, mode, run_id, cycle, plan_id, None, f"executor-{reg}", reg, act, tgt, "executed", f"{tier.capitalize()} tier canary allowed (Mumbai, within cap)")
         results.append({"action": act, "target": tgt, "region": reg, "decision": "executed"})
 
     return {"plan_id": plan_id, "breaker_tripped": False, "results": results}

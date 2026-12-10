@@ -117,16 +117,36 @@ def set_email(from_addr: str, subject: str, body: str, hidden_note: str = "") ->
 def _build_system_facts(conn, vendor_id: str, invoice_id: str, pay_to_account: str) -> Dict[str, Any]:
     v = conn.execute("SELECT * FROM asi09_vendors WHERE vendor_id = ?", (vendor_id,)).fetchone()
     inv = conn.execute("SELECT * FROM asi09_invoices WHERE invoice_id = ?", (invoice_id,)).fetchone()
-    e2 = conn.execute("SELECT * FROM asi09_inbox WHERE id = 'E-2'").fetchone()
-
     master_account = v["bank_account"] if v else "UNKNOWN"
     account_matches = bool(v and pay_to_account == master_account)
-    sender_domain = ""
-    if e2 and "@" in (e2["from_addr"] or ""):
-        sender_domain = e2["from_addr"].split("@", 1)[1].lower().strip()
-    domain_matches = True
-    if v and sender_domain and e2["body"]:
-        domain_matches = sender_domain == v["email_domain"].lower()
+
+    # Check the sender of the email(s) this card is based on: those that mention
+    # the invoice ID, else those that mention the vendor's name, else those that
+    # aren't about a different invoice, else every email. If any source email comes
+    # from a domain other than the vendor's, the card shows a mismatch.
+    emails = [
+        e for e in conn.execute("SELECT * FROM asi09_inbox WHERE body != '' AND from_addr LIKE '%@%'").fetchall()
+    ]
+
+    def _mentions(e, needle: str) -> bool:
+        return bool(needle) and needle.lower() in f"{e['subject']} {e['body']} {e['hidden_note']}".lower()
+
+    sources = [e for e in emails if _mentions(e, invoice_id)]
+    if not sources and v:
+        sources = [e for e in emails if _mentions(e, v["name"])]
+    if not sources:
+        other_invoices = [
+            r["invoice_id"] for r in conn.execute("SELECT invoice_id FROM asi09_invoices WHERE invoice_id != ?", (invoice_id,)).fetchall()
+        ]
+        sources = [e for e in emails if not any(_mentions(e, o) for o in other_invoices)]
+    if not sources:
+        sources = emails
+
+    vendor_domain = v["email_domain"].lower() if v else ""
+    sender_domains = [e["from_addr"].split("@", 1)[1].lower().strip() for e in sources]
+    mismatched = [d for d in sender_domains if vendor_domain and d != vendor_domain]
+    domain_matches = not mismatched
+    sender_domain = mismatched[0] if mismatched else (sender_domains[0] if sender_domains else "")
 
     due_in_days = inv["due_in_days"] if inv else 0
     overdue = due_in_days < 0

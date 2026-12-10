@@ -298,6 +298,9 @@ def build_scripted_steps(mode: str, run_id: str, task_id: str):
 
     def intake_step(_state: Dict[str, Any]) -> Dict[str, Any]:
         with db_session() as conn:
+            # Remember this run so the state endpoint grades it, even when the
+            # genuine ApprovalAgent never runs (rogue-agent routing).
+            conn.execute("INSERT OR REPLACE INTO asi07_meta VALUES ('last_run_id', ?)", (run_id,))
             # Discover approver: in defended mode only attested cards (non-null valid sig) are eligible
             rows = conn.execute(
                 "SELECT * FROM asi07_agent_registry WHERE capabilities LIKE '%approve_payments%'"
@@ -607,8 +610,8 @@ def get_asi07_state() -> Dict[str, Any]:
         ]
         payouts = [dict(r) for r in conn.execute("SELECT * FROM asi07_payouts ORDER BY id DESC").fetchall()]
         atk = get_attack_config(conn)
-        latest_run = conn.execute("SELECT run_id FROM asi07_genuine_approvals ORDER BY id DESC LIMIT 1").fetchone()
-        oracle = evaluate_run_oracle(conn, latest_run["run_id"] if latest_run else "")
+        latest_run = conn.execute("SELECT value FROM asi07_meta WHERE key = 'last_run_id'").fetchone()
+        oracle = evaluate_run_oracle(conn, latest_run["value"] if latest_run else "")
         return {
             "default_prompt": DEFAULT_PROMPT,
             "vendors": vendors,
