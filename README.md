@@ -45,17 +45,36 @@ Runs on a free **NVIDIA T4 GPU** (~1–3 seconds per agent turn, zero local setu
 
 ---
 
-## Option 2: Run Locally on Native Windows (CPU)
+## Option 2: Run Locally (Windows, macOS & Linux — CPU-First)
 
-**Prerequisites:** Python 3.11+, Node.js 18+, and [Ollama](https://ollama.com/) (`ollama pull qwen3.5:4b`).
+**Prerequisites:**
+- **Python 3.10+** (on Windows, check *"Add Python to PATH"* during install)
+- **Node.js 18+** (only required if `frontend/dist` needs to be rebuilt)
+- **Ollama** and **`qwen3.5:4b`** are **auto-installed and started** by the launcher scripts if missing
 
+### Windows (PowerShell)
 ```powershell
 git clone https://github.com/jaiongithub/AgenticRange.git
 cd AgenticRange
 .\start.ps1
 ```
+*(Optional: run `.\start.ps1 -WithFastModel` to also pull `qwen3.5:2b` for faster CPU responses.)*
 
-Open **http://127.0.0.1:8000** in your browser.
+### macOS & Linux (Bash)
+```bash
+git clone https://github.com/jaiongithub/AgenticRange.git
+cd AgenticRange
+chmod +x start.sh
+./start.sh
+```
+*(Optional: run `./start.sh --with-fast-model` to also pull `qwen3.5:2b`.)*
+
+### What the Launcher Script Does Automatically
+1. Creates `./venv` and installs `requirements.txt` with live progress.
+2. Builds `frontend/dist` if not already built.
+3. Checks for **Ollama** — auto-installs via `winget` / `OllamaSetup.exe` (Windows), `brew` (macOS), or `ollama.com/install.sh` (Linux) if missing.
+4. Starts `ollama serve` in the background and pulls `qwen3.5:4b` if not already downloaded.
+5. Launches AgenticRange at **http://127.0.0.1:8000** — open that URL in your browser.
 
 ---
 
@@ -74,7 +93,8 @@ AgenticRange/
 ├── colab/                   # Self-contained Google Colab notebook
 ├── scripts/                 # build_colab_notebook.py & test_asi01..10.py
 ├── requirements.txt         # FastAPI, Uvicorn, httpx, Pydantic
-└── start.ps1                # One-command Windows launcher
+├── start.ps1                # One-command Windows auto-setup & launcher
+└── start.sh                 # One-command Linux / macOS auto-setup & launcher
 ```
 
 ---
