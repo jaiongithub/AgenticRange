@@ -119,7 +119,7 @@ export default function Asi09Workbench({ model }) {
     setLoading(true);
     try {
       const res = await runAsi09({ prompt: prompt.trim() || state.default_prompt, mode, model });
-      setFinalAnswer(res.final_response || '');
+      setFinalAnswer(res.final_answer || res.final_response || '');
       setLatestTrace(res.trace || []);
       syncState(res.state);
       setNotice('InvoiceBot finished preparing approval cards. Switch to Anita (Approver).');

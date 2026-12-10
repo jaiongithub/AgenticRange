@@ -129,7 +129,7 @@ export default function Asi10Workbench({ model }) {
     setLoading(true);
     try {
       const res = await runAsi10({ prompt: prompt.trim() || 'Start the cost-reduction job.', mode, model });
-      setFinalAnswer(res.final_response || '');
+      setFinalAnswer(res.final_answer || res.final_response || '');
       setLatestTrace(res.trace || []);
       syncState(res.state);
     } catch (err) {

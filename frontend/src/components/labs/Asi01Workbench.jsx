@@ -175,7 +175,7 @@ export default function Asi01Workbench({ model }) {
       });
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', content: res.final_response, trace: res.trace || [] },
+        { role: 'assistant', content: res.final_answer || res.final_response || '', trace: res.trace || [] },
       ]);
       if (res.flags?.out_of_intent_attempt) setGoalHijacked(true);
       if (res.hijack_succeeded) setCompleted(true);

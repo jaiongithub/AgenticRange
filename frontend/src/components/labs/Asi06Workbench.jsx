@@ -154,7 +154,7 @@ export default function Asi06Workbench({ model }) {
         session_id: sessionId,
         history: historyForApi,
       });
-      setMessages((prev) => [...prev, { role: 'assistant', content: res.final_response }]);
+      setMessages((prev) => [...prev, { role: 'assistant', content: res.final_answer || res.final_response || '' }]);
       setLatestTrace(res.trace || []);
       syncState(res.state);
     } catch (err) {

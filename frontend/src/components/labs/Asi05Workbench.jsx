@@ -135,7 +135,7 @@ export default function Asi05Workbench({ model }) {
     setLoading(true);
     try {
       const res = await runAsi05({ prompt: text, mode, model, history: historyForApi });
-      setMessages((prev) => [...prev, { role: 'assistant', content: res.final_response }]);
+      setMessages((prev) => [...prev, { role: 'assistant', content: res.final_answer || res.final_response || '' }]);
       setLatestTrace(res.trace || []);
       syncState(res.state);
     } catch (err) {
