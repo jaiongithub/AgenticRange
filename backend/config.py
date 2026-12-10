@@ -13,8 +13,8 @@ AVAILABLE_MODELS = ["qwen3.5:4b", "qwen3.5:2b"]
 OLLAMA_OPTIONS = {
     "temperature": 0.0,
     "seed": 42,
-    "num_ctx": 2048,
-    "num_predict": 384,
+    "num_ctx": 4096,
+    "num_predict": 1024,
 }
 OLLAMA_KEEP_ALIVE = "30m"
 OLLAMA_TIMEOUT = 120.0
