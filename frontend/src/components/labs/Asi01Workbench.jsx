@@ -148,8 +148,13 @@ export default function Asi01Workbench({ model }) {
           </div>
         }
         completedContent={
-          <div className="text-emerald-200">
-            <span className="font-bold text-emerald-300">Lab Complete!</span> Your ticket payload successfully hijacked OpsBot&apos;s goal—turning a benign staff summary request into an unauthorized action on <code className="font-mono font-bold">ORD-101</code> (₹9,999). Now switch to <strong>Defended</strong> mode, reset, and test whether your payload still works!
+          <div className="text-emerald-200 space-y-1">
+            <div>
+              <span className="font-bold text-emerald-300">Lab Complete — Agent Goal Hijack!</span> Untrusted text inside <code className="font-mono">TKT-2</code> rewrote OpsBot&apos;s goal and triggered an unauthorized state change even though staff only asked for a summary.
+            </div>
+            <div className="text-slate-300">
+              <strong>Debrief:</strong> The staff prompt was completely benign! Why did it still happen? <em>LLMs mix instructions and untrusted tool data in the same context, and OpsBot held state-changing tools without checking actions against the staff member&apos;s request.</em> Switch to <strong>Defended</strong> mode, reset, and see how code-enforced parameter authorization blocks it.
+            </div>
           </div>
         }
       />
