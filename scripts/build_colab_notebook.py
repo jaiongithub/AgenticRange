@@ -141,18 +141,28 @@ if os.path.exists(APP_DIR):
 zipfile.ZipFile(io.BytesIO(base64.b64decode(BUNDLE_B64))).extractall(APP_DIR)
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", f"{APP_DIR}/requirements.txt"], check=True)
 
-subprocess.run("pkill -f 'uvicorn backend.main:app'", shell=True)
-env = {**os.environ, "AGENTICRANGE_MODEL": MODEL, "OLLAMA_URL": "http://127.0.0.1:11434"}
-subprocess.Popen([sys.executable, "-m", "uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"],
-                 cwd=APP_DIR, env=env, stdout=open("/tmp/agenticrange.log", "w"),
-                 stderr=subprocess.STDOUT, start_new_session=True)
+subprocess.run("pkill -f '[u]vicorn backend.main:app' || true", shell=True)
+env = {**os.environ, "AGENTICRANGE_MODEL": globals().get("MODEL", "qwen3.5:4b"), "OLLAMA_URL": "http://127.0.0.1:11434"}
+proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"],
+                        cwd=APP_DIR, env=env, stdout=open("/tmp/agenticrange.log", "w"),
+                        stderr=subprocess.STDOUT, start_new_session=True)
 
+ready = False
 for _ in range(60):
+    if proc.poll() is not None:
+        break
     try:
         urllib.request.urlopen("http://127.0.0.1:8000/api/health", timeout=2)
+        ready = True
         break
     except Exception:
         time.sleep(1)
+
+if not ready:
+    print("AgenticRange failed to start. Log (/tmp/agenticrange.log):")
+    print(open("/tmp/agenticrange.log").read())
+    raise RuntimeError("AgenticRange server did not respond on port 8000")
+
 print(urllib.request.urlopen("http://127.0.0.1:8000/api/health").read().decode())
 '''
 
