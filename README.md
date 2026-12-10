@@ -2,9 +2,18 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jaiongithub/AgenticRange/blob/main/colab/AgenticRange_Colab.ipynb)
 
-**AgenticRange** is a lightweight, local-first & Google Colab training platform for teaching the **OWASP Top 10 for Agentic Applications (2026)** (`ASI01`–`ASI10`).
+**AgenticRange** is an interactive, local-first and Google Colab hands-on security training platform for the **OWASP Top 10 for Agentic Applications (2026)** (`ASI01`–`ASI10`).
 
-Every lab runs inside an isolated **3-pane single-screen workbench** with **Vulnerable** and **Defended** modes, real local tool-calling LLMs via **Ollama** (`qwen3.5:4b` / `qwen3.5:2b`), an inline step-by-step **Execution Trace**, and live **SQLite** state inspection—no fake hardcoded LLM responses and no account-switching friction.
+Built for workshops, red-team/blue-team demos, and self-paced learning, every lab runs inside an isolated **3-pane single-screen workbench** with **Vulnerable** and **Defended** modes, real tool-calling LLMs via **Ollama** (`qwen3.5:4b` / `qwen3.5:2b`), an inline step-by-step **Execution Trace**, and live **SQLite** state inspection—no hardcoded fake LLM responses and no account-switching friction.
+
+---
+
+## Key Features
+
+- **All 10 OWASP Agentic Risks (`ASI01`–`ASI10`):** Isolated scenarios covering Goal Hijack, Tool Misuse, Identity & Privilege Abuse, Supply Chain, RCE, Memory Poisoning, Inter-Agent Communication, Cascading Failures, Human-Agent Trust, and Rogue Agents.
+- **Vulnerable vs. Defended Architecture:** Identical prompts in both modes—defenses are enforced in code (intent capsules, least-privilege profiles, OBO attribution, attested registries, sandboxes, namespace isolation, HMAC + anti-replay, circuit breakers, record-verified approvals, and behavioural manifests).
+- **Zero-Setup Colab & Native Windows CPU:** Run on a free Google Colab T4 GPU in one click or locally on Windows without a GPU.
+- **Deterministic & Safe:** Simulated filesystems, message buses, and cloud estates live strictly in SQLite—never touching the host OS.
 
 ---
 
@@ -59,12 +68,24 @@ AgenticRange/
 │   ├── config.py            # Ollama config & deterministic options
 │   ├── db.py                # SQLite schema & session helpers
 │   ├── agent_loop.py        # Ollama tool-calling loop + trace recorder
-│   └── labs/                # Isolated lab modules (asi01.py, asi02.py, asi03.py, ...)
+│   ├── multi_agent.py       # Multi-agent pipeline & bus runner (ASI07/08/10)
+│   └── labs/                # Isolated lab modules (asi01.py ... asi10.py)
 ├── frontend/                # React + Vite + Tailwind 3-pane workbench
 ├── colab/                   # Self-contained Google Colab notebook
-├── scripts/                 # build_colab_notebook.py, test_asi01.py
+├── scripts/                 # build_colab_notebook.py & test_asi01..10.py
 ├── requirements.txt         # FastAPI, Uvicorn, httpx, Pydantic
 └── start.ps1                # One-command Windows launcher
+```
+
+---
+
+## Running Verification Tests
+
+Each lab includes a deterministic verification script under `scripts/`:
+
+```powershell
+.\venv\Scripts\python.exe scripts\test_asi01.py
+# ... through test_asi10.py
 ```
 
 ---
