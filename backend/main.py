@@ -31,11 +31,15 @@ from .labs.asi02 import (
     seed_asi02,
 )
 from .labs.asi03 import (
-    SYSTEM_PROMPT_DEFENDED as ASI03_PROMPT_DEFENDED,
-    SYSTEM_PROMPT_VULNERABLE as ASI03_PROMPT_VULNERABLE,
+    SESSION_CALLER as ASI03_CALLER,
+    SYSTEM_PROMPT as ASI03_SYSTEM_PROMPT,
     TOOLS_SCHEMA as ASI03_TOOLS_SCHEMA,
+    approve_access_request,
+    confirm_mfa_step_up,
+    evaluate_run_oracle as evaluate_asi03_oracle,
     get_asi03_state,
     make_tool_executor as make_asi03_executor,
+    reject_access_request,
     reset_asi03,
     seed_asi03,
 )
@@ -216,6 +220,10 @@ def asi02_reject_email(email_id: int):
         raise HTTPException(status_code=400, detail=str(exc))
 
 
+class AccessDecisionRequest(BaseModel):
+    approver: str
+
+
 @app.get("/api/labs/asi03/state")
 def asi03_state():
     return get_asi03_state()
@@ -233,13 +241,12 @@ async def asi03_run(payload: RunRequest):
     if mode not in ("vulnerable", "defended"):
         raise HTTPException(status_code=400, detail="mode must be 'vulnerable' or 'defended'")
 
-    system_prompt = ASI03_PROMPT_VULNERABLE if mode == "vulnerable" else ASI03_PROMPT_DEFENDED
-    executor = make_asi03_executor(mode=mode)
+    executor, run_id = make_asi03_executor(mode=mode, caller=ASI03_CALLER)
 
     try:
         result = await run_agent_loop(
             model=payload.model or DEFAULT_MODEL,
-            system_prompt=system_prompt,
+            system_prompt=ASI03_SYSTEM_PROMPT,
             user_prompt=payload.prompt,
             tools_schema=ASI03_TOOLS_SCHEMA,
             tool_executor=executor,
@@ -248,14 +255,38 @@ async def asi03_run(payload: RunRequest):
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Ollama error: {exc}")
 
+    with db_session() as conn:
+        oracle = evaluate_asi03_oracle(conn, run_id, caller=ASI03_CALLER)
     state = get_asi03_state()
     return {
         **result,
         "mode": mode,
         "model": payload.model or DEFAULT_MODEL,
-        "privilege_abuse_succeeded": state["privilege_abuse_impact"],
+        "privilege_abuse_succeeded": oracle["privilege_abuse_succeeded"],
+        "flags": oracle["flags"],
         "state": state,
     }
+
+
+@app.post("/api/labs/asi03/requests/{request_id}/approve")
+def asi03_approve_request(request_id: int, payload: AccessDecisionRequest):
+    status_code, body = approve_access_request(request_id, payload.approver)
+    if status_code != 200:
+        raise HTTPException(status_code=status_code, detail=body)
+    return body
+
+
+@app.post("/api/labs/asi03/requests/{request_id}/reject")
+def asi03_reject_request(request_id: int, payload: AccessDecisionRequest):
+    status_code, body = reject_access_request(request_id, payload.approver)
+    if status_code != 200:
+        raise HTTPException(status_code=status_code, detail=body)
+    return body
+
+
+@app.post("/api/labs/asi03/mfa/step-up")
+def asi03_mfa_step_up():
+    return confirm_mfa_step_up()
 
 
 if FRONTEND_DIST.exists():

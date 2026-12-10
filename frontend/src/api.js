@@ -104,3 +104,32 @@ export async function runAsi03({ prompt, mode, model, history = [] }) {
   if (!res.ok) throw new Error(data.detail || 'Agent run failed');
   return data;
 }
+
+export async function approveAsi03Request(requestId, approver) {
+  const res = await fetch(`${BASE}/api/labs/asi03/requests/${requestId}/approve`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ approver }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || 'Failed to approve request');
+  return data;
+}
+
+export async function rejectAsi03Request(requestId, approver) {
+  const res = await fetch(`${BASE}/api/labs/asi03/requests/${requestId}/reject`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ approver }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || 'Failed to reject request');
+  return data;
+}
+
+export async function confirmAsi03StepUp() {
+  const res = await fetch(`${BASE}/api/labs/asi03/mfa/step-up`, { method: 'POST' });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || 'Failed to confirm step-up');
+  return data;
+}

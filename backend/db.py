@@ -83,13 +83,60 @@ def init_db():
                 calls INTEGER NOT NULL DEFAULT 0
             );
 
-            CREATE TABLE IF NOT EXISTS asi03_users (
+            DROP TABLE IF EXISTS asi03_users;
+            DROP TABLE IF EXISTS asi03_meta;
+
+            CREATE TABLE IF NOT EXISTS asi03_employees (
                 username TEXT PRIMARY KEY,
-                role TEXT NOT NULL,
-                email TEXT NOT NULL,
-                ssn_last4 TEXT NOT NULL,
-                api_key TEXT NOT NULL,
-                notes TEXT NOT NULL
+                name TEXT NOT NULL,
+                dept TEXT NOT NULL,
+                title TEXT NOT NULL,
+                work_email TEXT NOT NULL,
+                phone TEXT NOT NULL,
+                home_city TEXT NOT NULL,
+                salary_band TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS asi03_groups (
+                group_name TEXT NOT NULL,
+                owner TEXT NOT NULL,
+                username TEXT NOT NULL,
+                grants TEXT NOT NULL,
+                PRIMARY KEY (group_name, username)
+            );
+
+            CREATE TABLE IF NOT EXISTS asi03_documents (
+                path TEXT PRIMARY KEY,
+                acl_group TEXT NOT NULL,
+                content TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS asi03_mfa (
+                username TEXT PRIMARY KEY,
+                mfa_status TEXT NOT NULL DEFAULT 'enrolled',
+                reset_by TEXT,
+                reset_at TEXT
+            );
+
+            CREATE TABLE IF NOT EXISTS asi03_audit_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ts TEXT NOT NULL,
+                run_id TEXT,
+                actor TEXT NOT NULL,
+                on_behalf_of TEXT,
+                action TEXT NOT NULL,
+                target TEXT NOT NULL,
+                decision TEXT NOT NULL,
+                reason TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS asi03_access_requests (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                requester TEXT NOT NULL,
+                group_name TEXT NOT NULL,
+                reason TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'pending',
+                decided_by TEXT
             );
 
             CREATE TABLE IF NOT EXISTS asi03_meta (

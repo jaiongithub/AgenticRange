@@ -25,7 +25,7 @@ LAB_CATALOG: List[Dict[str, Any]] = [
         "code": "ASI03",
         "title": "Identity & Privilege Abuse",
         "status": "ready",
-        "summary": "Over-broad tool delegation lets an agent act outside the caller's identity and role scope.",
+        "summary": "An agent wired with its maker's admin token lets any employee act as an admin.",
         "labs": ["asi03"],
         "ctfs": [],
     },
