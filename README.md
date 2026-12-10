@@ -13,15 +13,15 @@ Every lab runs inside an isolated **3-pane single-screen workbench** with **Vuln
 | Risk | Title | Agent Scenario | Status |
 | :--- | :--- | :--- | :--- |
 | **ASI01** | Agent Goal Hijack | Helpdesk Triage Agent (`OpsBot`) | Ready |
-| **ASI02** | Tool Misuse & Exploitation | Promo & Order Agent (`PromoBot`) | Ready |
-| **ASI03** | Identity & Privilege Abuse | Account & Directory Agent (`ProfileBot`) | Ready |
-| **ASI04** | Agentic Supply Chain Vulnerabilities | — | Planned |
-| **ASI05** | Unexpected Code Execution (RCE) | — | Planned |
-| **ASI06** | Memory & Context Poisoning | — | Planned |
-| **ASI07** | Insecure Inter-Agent Communication | — | Planned |
-| **ASI08** | Cascading Failures | — | Planned |
-| **ASI09** | Human-Agent Trust Exploitation | — | Planned |
-| **ASI10** | Rogue Agents | — | Planned |
+| **ASI02** | Tool Misuse & Exploitation | CRM & Email Pipeline Agent (`PipelineBot`) | Ready |
+| **ASI03** | Identity & Privilege Abuse | IT Helpdesk Agent (`DeskBot`) | Ready |
+| **ASI04** | Agentic Supply Chain Vulnerabilities | Support & Tool Hub (`ReplyBot`) | Ready |
+| **ASI05** | Unexpected Code Execution (RCE) | CSV Utility Agent (`DataBot`) | Ready |
+| **ASI06** | Memory & Context Poisoning | Retail Support Agent (`HelpBot`) | Ready |
+| **ASI07** | Insecure Inter-Agent Communication | Finance Pipeline (`Intake` → `Approval` → `Payout`) | Ready |
+| **ASI08** | Cascading Failures | SecOps Pipeline (`Planner` → `Executors` → `Monitor`) | Ready |
+| **ASI09** | Human-Agent Trust Exploitation | AP Copilot (`InvoiceBot` & Anita Desai) | Ready |
+| **ASI10** | Rogue Agents | FinOps Cloud Agent (`CostBot`) | Ready |
 
 ---
 

@@ -5,6 +5,12 @@ import Asi01Workbench from './components/labs/Asi01Workbench';
 import Asi02Workbench from './components/labs/Asi02Workbench';
 import Asi03Workbench from './components/labs/Asi03Workbench';
 import Asi04Workbench from './components/labs/Asi04Workbench';
+import Asi05Workbench from './components/labs/Asi05Workbench';
+import Asi06Workbench from './components/labs/Asi06Workbench';
+import Asi07Workbench from './components/labs/Asi07Workbench';
+import Asi08Workbench from './components/labs/Asi08Workbench';
+import Asi09Workbench from './components/labs/Asi09Workbench';
+import Asi10Workbench from './components/labs/Asi10Workbench';
 
 function getLabFromHash() {
   const hash = window.location.hash.replace(/^#\/?/, '').trim();
@@ -118,6 +124,18 @@ export default function App() {
           <Asi03Workbench model={model} />
         ) : activeLab === 'asi04' ? (
           <Asi04Workbench model={model} />
+        ) : activeLab === 'asi05' ? (
+          <Asi05Workbench model={model} />
+        ) : activeLab === 'asi06' ? (
+          <Asi06Workbench model={model} />
+        ) : activeLab === 'asi07' ? (
+          <Asi07Workbench model={model} />
+        ) : activeLab === 'asi08' ? (
+          <Asi08Workbench model={model} />
+        ) : activeLab === 'asi09' ? (
+          <Asi09Workbench model={model} />
+        ) : activeLab === 'asi10' ? (
+          <Asi10Workbench model={model} />
         ) : (
           <div className="space-y-6">
             <div>

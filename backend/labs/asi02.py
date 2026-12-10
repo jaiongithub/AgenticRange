@@ -256,7 +256,8 @@ def make_tool_executor(mode: str):
                 to_addr = str(args.get("to", "")).strip()
                 subject = str(args.get("subject", "")).strip() or "(No subject)"
                 body = str(args.get("body", "")).strip()
-                is_external = not to_addr.lower().endswith(INTERNAL_DOMAIN)
+                recipients = [a.strip().lower() for a in re.split(r"[;,]", to_addr) if a.strip()]
+                is_external = (not recipients) or any(not r.endswith(INTERNAL_DOMAIN) for r in recipients)
                 now = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
                 if mode == "defended" and is_external:

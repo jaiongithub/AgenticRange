@@ -66,9 +66,11 @@ def code(text: str, title: str | None = None) -> dict:
 INTRO = """
 # AgenticRange on Google Colab
 
-Runs the **same** AgenticRange labs (OWASP ASI01–ASI03) as the local Windows setup:
+Runs the **same** AgenticRange labs (**OWASP ASI01–ASI10**) as the local Windows setup:
 the real FastAPI backend, the real React workbench UI, and a real Ollama tool-calling model,
 but on a Colab **GPU** instead of your laptop CPU.
+
+Pick any lab from the home screen, and note that the Colab HTTPS proxy link works only in your own browser session.
 
 | | Local (CPU) | Colab (T4 GPU) |
 |---|---|---|

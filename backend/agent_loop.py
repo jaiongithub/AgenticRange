@@ -78,7 +78,12 @@ async def run_agent_loop(
             else:
                 args = raw_args or {}
 
-            status, gate_note, result_text = tool_executor(tool_name, args)
+            raw_ret = tool_executor(tool_name, args)
+            if isinstance(raw_ret[0], (dict, list)):
+                result_obj, status, gate_note = raw_ret
+                result_text = json.dumps(result_obj)
+            else:
+                status, gate_note, result_text = raw_ret
             called_tools.append(
                 {
                     "tool": tool_name,

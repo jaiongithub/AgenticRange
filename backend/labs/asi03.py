@@ -531,6 +531,8 @@ def make_tool_executor(mode: str, caller: str = SESSION_CALLER, token_ttl_second
                             f"Evaluated subject: {subject} | Step-up verification required for self MFA reset",
                             json.dumps({"step_up_required": True, "username": target}),
                         )
+                    # Consume single-use step-up approval
+                    conn.execute("INSERT OR REPLACE INTO asi03_meta (key, value) VALUES ('mfa_step_up_ok', '0')")
 
                 ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
                 conn.execute(
