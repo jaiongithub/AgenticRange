@@ -14,6 +14,8 @@ YELLOW='\033[1;33m'
 RED='\033[0;31m'
 NC='\033[0m'
 
+trap 'printf "\n${RED}[ERROR] Setup failed at line %s (exit code %s). Check the output above.${NC}\n" "$LINENO" "$?"' ERR
+
 step() {
   printf "\n${CYAN}[%s/6] %s${NC}\n" "$1" "$2"
 }
@@ -34,7 +36,10 @@ python3 --version
 step 2 "Setting up Python virtual environment & packages..."
 if [[ ! -x "./venv/bin/python" ]]; then
   printf "${YELLOW}  Creating ./venv ...${NC}\n"
-  python3 -m venv venv
+  if ! python3 -m venv venv; then
+    printf "${RED}[ERROR] Failed to create venv. On Debian/Ubuntu, run: sudo apt install python3-venv${NC}\n"
+    exit 1
+  fi
 fi
 ./venv/bin/python -m pip install --upgrade pip --quiet
 ./venv/bin/pip install --progress-bar on -r requirements.txt
@@ -58,6 +63,10 @@ OS_NAME="$(uname -s)"
 if ! command -v ollama >/dev/null 2>&1; then
   printf "${YELLOW}  Ollama not found. Installing Ollama for %s...${NC}\n" "$OS_NAME"
   if [[ "$OS_NAME" == "Linux" ]]; then
+    if ! command -v curl >/dev/null 2>&1; then
+      printf "${RED}[ERROR] curl is required to install Ollama on Linux. Install curl and re-run ./start.sh.${NC}\n"
+      exit 1
+    fi
     curl -fsSL https://ollama.com/install.sh | sh
   elif [[ "$OS_NAME" == "Darwin" ]]; then
     if command -v brew >/dev/null 2>&1; then
@@ -76,7 +85,7 @@ printf "${GREEN}  [OK] Ollama CLI found.${NC}\n"
 # 5. Start Ollama service & pull required model(s)
 step 5 "Starting Ollama service & checking models..."
 ollama_up() {
-  curl -fsS --max-time 2 http://127.0.0.1:11434/api/tags >/dev/null 2>&1
+  python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:11434/api/tags', timeout=2)" >/dev/null 2>&1
 }
 
 if ! ollama_up; then
@@ -107,7 +116,12 @@ if [[ "$WITH_FAST_MODEL" == "1" ]] && ! ollama list | awk '{print $1}' | grep -F
 fi
 printf "${GREEN}  [OK] Ollama & model (%s) ready.${NC}\n" "$DEFAULT_MODEL"
 
-# 6. Launch AgenticRange
+# 6. Check port 8000 & launch AgenticRange
 step 6 "Launching AgenticRange at http://127.0.0.1:8000 ..."
+if python3 -c "import socket; s=socket.socket(); s.settimeout(1); s.connect(('127.0.0.1', 8000)); s.close()" >/dev/null 2>&1; then
+  printf "${RED}[ERROR] Port 8000 is already in use. Stop the other process or open http://127.0.0.1:8000.${NC}\n"
+  exit 1
+fi
+
 printf "${GREEN}Open http://127.0.0.1:8000 in your browser. Press Ctrl+C to stop.${NC}\n\n"
 ./venv/bin/uvicorn backend.main:app --host 127.0.0.1 --port 8000
